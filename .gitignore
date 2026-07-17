@@ -1,0 +1,35 @@
+# M365 Agents Toolkit / TeamsFx
+env/.env.*.user
+env/.env.local
+.localConfigs
+.localConfigs.playground
+appPackage/build/
+
+# Secrets / env
+.env
+*.pfx
+*.p12
+
+# Dependencies
+node_modules/
+
+# Build output
+lib/
+
+# Azure
+.azure/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local Claude development
+.claude/
+CLAUDE-LOG.md
+
+# Python tests
+/python_testing
