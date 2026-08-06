@@ -1,0 +1,69 @@
+{
+    "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.21/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.21",
+    "version": "1.0.0",
+    "id": "${{TEAMS_APP_ID}}",
+    "developer": {
+        "name": "Tanner",
+        "websiteUrl": "https://www.example.com",
+        "privacyUrl": "https://www.example.com/privacy",
+        "termsOfUseUrl": "https://www.example.com/termofuse"
+    },
+    "icons": {
+        "color": "tanner_192.png",
+        "outline": "tanner_32.png"
+    },
+    "name": {
+        "short": "Tanner HR Assistant",
+        "full": "Tanner HR Assistant for Teams"
+    },
+    "description": {
+        "short": "Answers HR questions from Tanner's official HR documents, with citations",
+        "full": "A Teams bot that answers employee HR questions (policies, benefits, procedures) strictly from Tanner's official HR documents. Every answer cites its source, and the bot routes you to HR when it isn't confident."
+    },
+    "accentColor": "#FFFFFF",
+    "bots": [
+        {
+            "botId": "${{BOT_ID}}",
+            "scopes": [
+                "personal",
+                "team"
+            ],
+            "supportsFiles": false,
+            "isNotificationOnly": false,
+            "commandLists": [
+                {
+                    "scopes": [
+                        "personal"
+                    ],
+                    "commands": [
+                        {
+                            "title": "How much PTO do I get?",
+                            "description": "Look up the paid time off policy from the HR handbook"
+                        },
+                        {
+                            "title": "How do I enroll in benefits?",
+                            "description": "Get the benefits enrollment procedure and deadlines"
+                        },
+                        {
+                            "title": "What are the company holidays?",
+                            "description": "List the official Tanner holiday schedule"
+                        },
+                        {
+                            "title": "How do I request leave?",
+                            "description": "Get the steps to request time off or leave"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "composeExtensions": [],
+    "configurableTabs": [],
+    "staticTabs": [],
+    "permissions": [
+        "identity",
+        "messageTeamMembers"
+    ],
+    "validDomains": []
+}

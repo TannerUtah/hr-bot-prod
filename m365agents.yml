@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://aka.ms/teams-toolkit/v1.8/yaml.schema.json
+# Visit https://aka.ms/teamsfx-v5.0-guide for details on this file
+# Visit https://aka.ms/teamsfx-actions for details on actions
+version: v1.8
+
+environmentFolderPath: ./env
+
+# Triggered when 'teamsapp provision' is executed.
+# NOTE: Unlike the marketing bot, this project does NOT provision Azure infra via ARM/Bicep.
+# The bot registration, Web App, Search service, and Storage account are created manually
+# (see docs). Provision here only creates/updates the Teams app registration in Developer
+# Portal. The arm/deploy step was intentionally removed.
+provision:
+  # Creates the Teams app registration in Developer Portal.
+  - uses: teamsApp/create
+    with:
+      name: Tanner HR Assistant${{APP_NAME_SUFFIX}}
+    writeToEnvironmentFile:
+      teamsAppId: TEAMS_APP_ID
+
+  # Validate the manifest against its schema.
+  - uses: teamsApp/validateManifest
+    with:
+      manifestPath: ./appPackage/manifest.json
+  # Build the app package with the current env values.
+  - uses: teamsApp/zipAppPackage
+    with:
+      manifestPath: ./appPackage/manifest.json
+      outputZipPath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+      outputFolder: ./appPackage/build
+  # Validate the built app package.
+  - uses: teamsApp/validateAppPackage
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+  # Apply the manifest to the app in Developer Portal (matched by id in the manifest).
+  - uses: teamsApp/update
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+
+# Triggered when 'teamsapp deploy' is executed.
+deploy:
+  - uses: cli/runNpmCommand
+    name: install dependencies
+    with:
+      args: install
+  - uses: cli/runNpmCommand
+    name: build app
+    with:
+      args: run build --if-present
+  # Zip-deploy the built app to the manually-created HR Web App.
+  # BOT_AZURE_APP_SERVICE_RESOURCE_ID is set by hand in env/.env.<env> to the resource id
+  # of the HR Web App on the tannerbotdev-linux plan (this project does not run arm/deploy).
+  - uses: azureAppService/zipDeploy
+    with:
+      artifactFolder: .
+      ignoreFile: .webappignore
+      resourceId: ${{BOT_AZURE_APP_SERVICE_RESOURCE_ID}}
+
+# Triggered when 'teamsapp publish' is executed.
+publish:
+  - uses: teamsApp/validateManifest
+    with:
+      manifestPath: ./appPackage/manifest.json
+  - uses: teamsApp/zipAppPackage
+    with:
+      manifestPath: ./appPackage/manifest.json
+      outputZipPath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+      outputFolder: ./appPackage/build
+  - uses: teamsApp/validateAppPackage
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+  - uses: teamsApp/update
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+  - uses: teamsApp/publishAppPackage
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+    writeToEnvironmentFile:
+      publishedAppId: TEAMS_APP_PUBLISHED_APP_ID
+projectId: 7b3e1c9a-2f4d-4a6b-9c8e-1d5f0a2b3c4d

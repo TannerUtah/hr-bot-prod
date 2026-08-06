@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://aka.ms/teams-toolkit/v1.8/yaml.schema.json
+# Visit https://aka.ms/teamsfx-v5.0-guide for details on this file
+# Visit https://aka.ms/teamsfx-actions for details on actions
+version: v1.8
+
+# Local debug (F5 "Debug in Teams"). This creates a throwaway local Entra app + Bot Framework
+# registration and a dev tunnel, so it does NOT touch the manually-created Azure HR bot/web app.
+provision:
+  # Creates the Teams app registration in Developer Portal.
+  - uses: teamsApp/create
+    with:
+      name: Tanner HR Assistant${{APP_NAME_SUFFIX}}
+    writeToEnvironmentFile:
+      teamsAppId: TEAMS_APP_ID
+
+  # Create (or reuse) a local Microsoft Entra application for the bot.
+  - uses: aadApp/create
+    with:
+      name: tanner-hr-bot${{APP_NAME_SUFFIX}}
+      generateClientSecret: true
+      signInAudience: AzureADMultipleOrgs
+    writeToEnvironmentFile:
+      clientId: BOT_ID
+      clientSecret: SECRET_BOT_PASSWORD
+      objectId: BOT_OBJECT_ID
+
+  # Register the bot on dev.botframework.com pointing at the dev tunnel endpoint.
+  - uses: botFramework/create
+    with:
+      botId: ${{BOT_ID}}
+      name: tanner-hr-bot
+      messagingEndpoint: ${{BOT_ENDPOINT}}/api/messages
+      description: ""
+      channels:
+        - name: msteams
+
+  - uses: teamsApp/validateManifest
+    with:
+      manifestPath: ./appPackage/manifest.json
+  - uses: teamsApp/zipAppPackage
+    with:
+      manifestPath: ./appPackage/manifest.json
+      outputZipPath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+      outputFolder: ./appPackage/build
+  - uses: teamsApp/validateAppPackage
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+  - uses: teamsApp/update
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+
+deploy:
+  - uses: cli/runNpmCommand
+    name: install dependencies
+    with:
+      args: install --no-audit
+
+  # Write the runtime env file the dev script loads (.localConfigs). Variable NAMES match
+  # what src/config.ts reads. The right-hand ${{...}} values resolve from env/.env.local(.user).
+  - uses: file/createOrUpdateEnvironmentFile
+    with:
+      target: ./.localConfigs
+      envs:
+        clientId: ${{BOT_ID}}
+        clientSecret: ${{SECRET_BOT_PASSWORD}}
+        tenantId: ${{TEAMS_APP_TENANT_ID}}
+        SECRET_AZURE_OPENAI_API_KEY: ${{SECRET_AZURE_OPENAI_API_KEY}}
+        AZURE_OPENAI_ENDPOINT: ${{AZURE_OPENAI_ENDPOINT}}
+        AZURE_OPENAI_API_VERSION: ${{AZURE_OPENAI_API_VERSION}}
+        AZURE_OPENAI_CHAT_DEPLOYMENT: ${{AZURE_OPENAI_CHAT_DEPLOYMENT}}
+        AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${{AZURE_OPENAI_EMBEDDING_DEPLOYMENT}}
+        SECRET_AZURE_SEARCH_API_KEY: ${{SECRET_AZURE_SEARCH_API_KEY}}
+        AZURE_SEARCH_SERVICE_NAME: ${{AZURE_SEARCH_SERVICE_NAME}}
+        AZURE_SEARCH_INDEX_NAME: ${{AZURE_SEARCH_INDEX_NAME}}
+        AZURE_SEARCH_SEMANTIC_CONFIG: ${{AZURE_SEARCH_SEMANTIC_CONFIG}}
+        AZURE_STORAGE_CONNECTION_STRING: ${{AZURE_STORAGE_CONNECTION_STRING}}
+        HR_CONTENT_CONTAINER: ${{HR_CONTENT_CONTAINER}}
+        FEEDBACK_CONTAINER: ${{FEEDBACK_CONTAINER}}
+        HR_CONTACT: ${{HR_CONTACT}}
+        HR_CONFIDENCE_THRESHOLD: ${{HR_CONFIDENCE_THRESHOLD}}

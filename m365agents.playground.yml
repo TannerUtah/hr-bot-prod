@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://aka.ms/teams-toolkit/v1.8/yaml.schema.json
+# Visit https://aka.ms/teamsfx-v5.0-guide for details on this file
+# Visit https://aka.ms/teamsfx-actions for details on actions
+version: v1.8
+
+# Microsoft 365 Agents Playground (fast inner loop, no Teams/bot auth needed).
+deploy:
+  # Install the Playground test tool.
+  - uses: devTool/install
+    with:
+      testTool:
+        version: ~0.2.7
+        symlinkDir: ./devTools/playground
+
+  - uses: cli/runNpmCommand
+    with:
+      args: install --no-audit
+
+  # Write the runtime env file the playground dev script loads. No bot creds are needed here;
+  # JWT auth is turned off for the playground only. Variable NAMES match src/config.ts.
+  - uses: file/createOrUpdateEnvironmentFile
+    with:
+      target: ./.localConfigs.playground
+      envs:
+        DISABLE_JWT_AUTH: "true"
+        SECRET_AZURE_OPENAI_API_KEY: ${{SECRET_AZURE_OPENAI_API_KEY}}
+        AZURE_OPENAI_ENDPOINT: ${{AZURE_OPENAI_ENDPOINT}}
+        AZURE_OPENAI_API_VERSION: ${{AZURE_OPENAI_API_VERSION}}
+        AZURE_OPENAI_CHAT_DEPLOYMENT: ${{AZURE_OPENAI_CHAT_DEPLOYMENT}}
+        AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${{AZURE_OPENAI_EMBEDDING_DEPLOYMENT}}
+        SECRET_AZURE_SEARCH_API_KEY: ${{SECRET_AZURE_SEARCH_API_KEY}}
+        AZURE_SEARCH_SERVICE_NAME: ${{AZURE_SEARCH_SERVICE_NAME}}
+        AZURE_SEARCH_INDEX_NAME: ${{AZURE_SEARCH_INDEX_NAME}}
+        AZURE_SEARCH_SEMANTIC_CONFIG: ${{AZURE_SEARCH_SEMANTIC_CONFIG}}
+        AZURE_STORAGE_CONNECTION_STRING: ${{AZURE_STORAGE_CONNECTION_STRING}}
+        HR_CONTENT_CONTAINER: ${{HR_CONTENT_CONTAINER}}
+        FEEDBACK_CONTAINER: ${{FEEDBACK_CONTAINER}}
+        HR_CONTACT: ${{HR_CONTACT}}
+        HR_CONFIDENCE_THRESHOLD: ${{HR_CONFIDENCE_THRESHOLD}}
+        TEAMSFX_NOTIFICATION_STORE_FILENAME: ${{TEAMSFX_NOTIFICATION_STORE_FILENAME}}
