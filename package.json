@@ -24,7 +24,9 @@
     "ingest:split": "env-cmd --silent -f env/.env.dev.user python scripts/split_handbook.py \"handbook/Team Member Handbook 2026.pdf\"",
     "ingest:index": "env-cmd --silent -f env/.env.dev.user ts-node src/ingest.ts",
     "ingest": "npm run ingest:split && npm run ingest:index",
-    "ingest:reset": "env-cmd --silent -f env/.env.dev.user ts-node src/ingest.ts --recreate"
+    "ingest:reset": "env-cmd --silent -f env/.env.dev.user ts-node src/ingest.ts --recreate",
+    "package": "python scripts/package_teams_app.py",
+    "package:bump": "python scripts/package_teams_app.py --bump"
   },
   "dependencies": {
     "@azure/identity": "^4.0.0",
