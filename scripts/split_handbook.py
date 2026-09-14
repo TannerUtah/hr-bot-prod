@@ -43,8 +43,21 @@ SOURCE_URL = (
 PUA_REPLACEMENTS = {"": "•", "": "•", "": "•"}
 
 
+# Typographic characters that survive NFKC but render as mojibake downstream. Mapped to
+# ASCII so the embedded text matches how employees type their questions.
+PUNCTUATION_REPLACEMENTS = {
+    "‘": "'", "’": "'",   # smart single quotes
+    "“": '"', "”": '"',   # smart double quotes
+    "–": "-", "—": "-",   # en / em dash
+    "…": "...",                 # ellipsis
+    " ": " ",                   # non-breaking space
+}
+
+
 def clean_text(raw: str) -> str:
     for bad, good in PUA_REPLACEMENTS.items():
+        raw = raw.replace(bad, good)
+    for bad, good in PUNCTUATION_REPLACEMENTS.items():
         raw = raw.replace(bad, good)
     # Drop any remaining Private Use Area characters rather than embedding gibberish.
     raw = "".join(ch for ch in raw if not (0xE000 <= ord(ch) <= 0xF8FF))
@@ -52,6 +65,17 @@ def clean_text(raw: str) -> str:
     # Collapse the runs of blank lines left by PDF extraction.
     raw = re.sub(r"\n{3,}", "\n\n", raw)
     return raw.strip()
+
+
+def is_table_of_contents(text: str) -> bool:
+    """Detect table-of-contents pages by their dotted leader lines.
+
+    TOC pages are actively harmful in the index: they contain every section name in the
+    handbook, so they match many queries superficially while answering nothing. Measured
+    on this handbook, TOC pages carry 27-29 dotted-leader runs and real content pages
+    carry zero, so the threshold is not delicate.
+    """
+    return len(re.findall(r"\.{4,}", text)) >= 10
 
 
 def printed_page_number(text: str, pdf_index: int) -> int | None:
@@ -87,6 +111,14 @@ def main() -> int:
     if not container.exists():
         container.create_container()
         print(f"Created container '{container_name}'.")
+    else:
+        # Clear previous blobs for this document. Without this, pages that are now excluded
+        # (or renumbered by an edited handbook) linger and get re-indexed.
+        stale = [b.name for b in container.list_blobs(name_starts_with="handbook-2026/")]
+        for name in stale:
+            container.delete_blob(name)
+        if stale:
+            print(f"Removed {len(stale)} previously uploaded page blobs.")
 
     doc = fitz.open(pdf_path)
     uploaded = 0
@@ -100,7 +132,13 @@ def main() -> int:
         # that can only dilute retrieval.
         if len(text) < 100:
             skipped += 1
-            print(f"  skip  PDF page {i + 1:>3}  ({len(text)} chars)")
+            print(f"  skip  PDF page {i + 1:>3}  (cover/short, {len(text)} chars)")
+            continue
+
+        # Table of contents pages match many queries without answering any of them.
+        if is_table_of_contents(text):
+            skipped += 1
+            print(f"  skip  PDF page {i + 1:>3}  (table of contents, {len(text)} chars)")
             continue
 
         printed = printed_page_number(text, i)

@@ -52,9 +52,10 @@ function buildIndex(): SearchIndex {
   return {
     name: INDEX_NAME,
     fields: [
-      // Index projections generate this key per chunk. It must use the keyword analyzer so
-      // the generated key is treated as a single token.
-      { name: "id", type: "Edm.String", key: true, analyzerName: "keyword" },
+      // Index projections generate this key per chunk. The keyword analyzer keeps the
+      // generated key as a single token; an analyzer is only valid on a searchable field,
+      // hence searchable: true here even though the key is never queried directly.
+      { name: "id", type: "Edm.String", key: true, searchable: true, analyzerName: "keyword" },
       { name: "chunk", type: "Edm.String", searchable: true, analyzerName: "en.microsoft" },
       { name: "title", type: "Edm.String", searchable: true, filterable: true },
       { name: "sourceUrl", type: "Edm.String", filterable: false, searchable: false },

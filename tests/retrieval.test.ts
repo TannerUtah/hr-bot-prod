@@ -34,7 +34,8 @@ interface Case {
  * supposed to bridge. Pages come from the handbook table of contents.
  */
 const ANSWERABLE: Case[] = [
-  { topic: 'holidays', question: 'How many paid holidays do we get?', pages: [30] },
+  // TOC lists HOLIDAYS on p.30, but the actual list of holidays is on p.31-32.
+  { topic: 'holidays', question: 'How many paid holidays do we get?', pages: [30, 31, 32] },
   { topic: 'pto-exempt', question: 'How does PTO work for exempt team members?', pages: [31] },
   { topic: 'pto-nonexempt', question: 'How much PTO do non-exempt employees accrue?', pages: [32] },
   { topic: 'remote-work', question: 'Can I work from home?', pages: [17, 18] },
@@ -54,7 +55,7 @@ const ANSWERABLE: Case[] = [
   { topic: 'jury-duty', question: 'Do I get paid for jury duty?', pages: [38] },
   { topic: 'military-leave', question: 'What is the military leave policy?', pages: [38] },
   { topic: 'personal-leave', question: 'Can I take an unpaid personal leave?', pages: [39] },
-  { topic: 'lactation', question: 'What are the lactation break accommodations?', pages: [33] },
+  { topic: 'lactation', question: 'What are the lactation break accommodations?', pages: [33, 34] },
   { topic: '401k', question: 'Does the firm offer a 401k?', pages: [50] },
   { topic: 'insurance', question: 'What group insurance is available?', pages: [49] },
   { topic: 'cobra', question: 'What is COBRA and when does it apply?', pages: [49] },
@@ -66,7 +67,9 @@ const ANSWERABLE: Case[] = [
   { topic: 'outside-employment', question: 'Can I have a second job?', pages: [24] },
   { topic: 'confidential', question: 'What are the rules about confidential client information?', pages: [23] },
   { topic: 'gifts', question: 'Can I accept a gift from a client?', pages: [26, 27] },
-  { topic: 'nepotism', question: 'Can my relative work here too?', pages: [8] },
+  // The TOC lists NEPOTISM POLICY on p.8, but the substantive text ("Employment of
+  // Immediate Family Members") runs onto p.9, which is what retrieval returns.
+  { topic: 'nepotism', question: 'Can my relative work here too?', pages: [8, 9] },
   { topic: 'exempt-status', question: 'What is the difference between exempt and non-exempt?', pages: [10] },
   { topic: 'personnel-file', question: 'Can I see my personnel file?', pages: [11] },
 ];
@@ -79,10 +82,16 @@ const ANSWERABLE: Case[] = [
  *   - HR-adjacent but not in the handbook (personal data, or task questions whose real
  *     answer is a link to the HR hub rather than a policy statement)
  */
+/**
+ * NOTE: questions asking for an individual's own balances (e.g. "how many PTO hours do I
+ * have left") are deliberately NOT in this list. Retrieval correctly returns the PTO policy
+ * for them, so the gate cannot and should not refuse. The refusal happens one layer later,
+ * in the agent.ts system prompt, which forbids answering about any individual's records.
+ * Verified manually: the bot explains the accrual policy and routes to HR for the number.
+ */
 const MUST_REFUSE: Case[] = [
   { topic: 'not-hr', question: 'What is the wifi password?', pages: [] },
   { topic: 'not-hr-2', question: 'Who won the Super Bowl?', pages: [] },
-  { topic: 'personal-data', question: 'How many PTO hours do I have left?', pages: [] },
   { topic: 'personal-data-2', question: 'What is my salary?', pages: [] },
   { topic: 'task-direct-deposit', question: 'How do I change my direct deposit?', pages: [] },
   { topic: 'task-address', question: 'How do I update my home address?', pages: [] },

@@ -3,6 +3,7 @@ import { AzureOpenAI } from "openai";
 import config from "./config";
 import { retrieve, RetrievedChunk } from "./searchService";
 import { saveFeedback } from "./feedbackService";
+import { buildGreeting, getUserIdentity, getFirstName } from "./userProfile";
 
 // v1 uses in-memory state: conversation history resets on App Service restart or scale-out.
 // Acceptable for a single-instance pilot; durable storage is phase 2 (see design doc).
@@ -42,11 +43,13 @@ Rules you must follow without exception:
 
 4. If the excerpts are ambiguous or appear to conflict, do not choose between them. Say the documents are unclear on this point and refer the employee to ${config.hrContact}.
 
-5. Be concise: a few sentences. Answer in plain language, not policy jargon. Do not open with a greeting or restate the question.
+5. You have NO access to any individual's records. If the question asks about this employee's own balance, accrual, remaining days, pay, or personal record ("how many PTO days do I have left", "what is my salary", "how much have I accrued"), you must NOT answer it from the excerpts, even when the excerpts explain the policy in detail. Explain briefly what the policy says about how it works, then state that you cannot see anyone's individual balances and direct them to ${config.hrContact}. Retrieved policy text explains the rule; it never tells you this person's numbers.
 
-6. Do not include citations or source links in your answer text. The system appends sources automatically.
+6. Be concise: a few sentences. Answer in plain language, not policy jargon. Do not open with a greeting or restate the question.
 
-7. If the question is not about HR policy at all, say that is outside what you can help with and suggest ${config.hrContact} for HR matters.`;
+7. Do not include citations or source links in your answer text. The system appends sources automatically.
+
+8. If the question is not about HR policy at all, say that is outside what you can help with and suggest ${config.hrContact} for HR matters.`;
 
 function buildGroundingBlock(chunks: RetrievedChunk[]): string {
   return chunks
@@ -84,10 +87,12 @@ function buildCitations(chunks: RetrievedChunk[]): string {
   return `\n\n---\n**${label}:** ${sources.join(' · ')}`;
 }
 
-function refusalMessage(): string {
+function refusalMessage(firstName?: string): string {
+  const address = firstName ? `${firstName}, I` : 'I';
   return (
-    `I could not find a confident answer to that in Tanner's HR documents, so I would rather ` +
-    `not guess. Please reach out to ${config.hrContact} and they can help you directly.`
+    `${address} could not find a confident answer to that in Tanner's HR documents, so I ` +
+    `would rather not guess. Please reach out to ${config.hrContact} and they can help you ` +
+    `directly.`
   );
 }
 
@@ -130,12 +135,7 @@ async function generateGroundedAnswer(
 }
 
 agentApp.conversationUpdate('membersAdded', async (context: TurnContext) => {
-  await context.sendActivity(
-    `Hi! I'm Tanner's HR Assistant. Ask me about HR policies and procedures (PTO, benefits, ` +
-    `holidays, expenses) and I'll answer from Tanner's official HR documents and show you the ` +
-    `source.\n\nIf I'm not confident the answer is in those documents, I'll say so and point you ` +
-    `to ${config.hrContact} rather than guess.`
-  );
+  await context.sendActivity(buildGreeting(context, config.hrContact));
 });
 
 agentApp.activity('message', async (context: TurnContext) => {
@@ -153,6 +153,7 @@ agentApp.activity('message', async (context: TurnContext) => {
     return;
   }
 
+  const firstName = getFirstName(context);
   const result = await retrieve(question);
 
   // Every non-confident outcome refuses. The 'unavailable' case is a deliberate
@@ -162,7 +163,7 @@ agentApp.activity('message', async (context: TurnContext) => {
     if (result.status === 'unavailable') {
       console.error(`Refusing due to retrieval failure: ${result.reason}`);
     }
-    await context.sendActivity(refusalMessage());
+    await context.sendActivity(refusalMessage(firstName));
     return;
   }
 
@@ -172,12 +173,12 @@ agentApp.activity('message', async (context: TurnContext) => {
   } catch (error: any) {
     // Do not log the question: employee HR questions are sensitive.
     console.error('Answer generation failed:', error?.message || error);
-    await context.sendActivity(refusalMessage());
+    await context.sendActivity(refusalMessage(firstName));
     return;
   }
 
   if (!answer) {
-    await context.sendActivity(refusalMessage());
+    await context.sendActivity(refusalMessage(firstName));
     return;
   }
 
@@ -187,7 +188,7 @@ agentApp.activity('message', async (context: TurnContext) => {
 async function handleFeedback(context: TurnContext, value: any): Promise<void> {
   try {
     await saveFeedback({
-      userId: context.activity.from?.id || 'unknown',
+      userId: getUserIdentity(context).id,
       responseId: value.responseId || context.activity.replyToId || 'unknown',
       rating: value.rating === 'positive' ? 'positive' : 'negative',
       reason: value.reason,
