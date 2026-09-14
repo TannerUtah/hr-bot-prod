@@ -9,12 +9,16 @@ export interface HrChunk {
   title?: string;
   sourceUrl?: string;
   parentId?: string;
+  // Printed page number from the handbook (not the PDF page position). Absent on front
+  // matter, which is cited without a page.
+  pageNumber?: number;
 }
 
 export interface RetrievedChunk {
   content: string;
   title: string;
   sourceUrl?: string;
+  pageNumber?: number;
   rerankerScore: number;
 }
 
@@ -86,7 +90,7 @@ export async function retrieve(query: string): Promise<RetrievalResult> {
         ],
       },
       top: config.retrievalTopK,
-      select: ['chunk', 'title', 'sourceUrl', 'parentId'],
+      select: ['chunk', 'title', 'sourceUrl', 'parentId', 'pageNumber'],
     });
   } catch (error: any) {
     // Do not log the query itself: employee HR questions are sensitive and must not
@@ -120,6 +124,7 @@ export async function retrieve(query: string): Promise<RetrievalResult> {
         content: doc.chunk,
         title: doc.title || 'HR document',
         sourceUrl: doc.sourceUrl,
+        pageNumber: doc.pageNumber,
         rerankerScore: score,
       });
     }

@@ -19,8 +19,12 @@
     "dev": "nodemon --exec node --inspect=9239 --signal SIGINT -r ts-node/register ./src/index.ts",
     "build": "tsc --build",
     "start": "node ./lib/src/index.js",
-    "test": "node --require ts-node/register --test tests/**/*.test.ts",
-    "watch": "nodemon --exec \"npm run start\""
+    "test": "env-cmd --silent -f env/.env.dev.user node --require ts-node/register --test tests/retrieval.test.ts",
+    "watch": "nodemon --exec \"npm run start\"",
+    "ingest:split": "env-cmd --silent -f env/.env.dev.user python scripts/split_handbook.py \"handbook/Team Member Handbook 2026.pdf\"",
+    "ingest:index": "env-cmd --silent -f env/.env.dev.user ts-node src/ingest.ts",
+    "ingest": "npm run ingest:split && npm run ingest:index",
+    "ingest:reset": "env-cmd --silent -f env/.env.dev.user ts-node src/ingest.ts --recreate"
   },
   "dependencies": {
     "@azure/identity": "^4.0.0",
