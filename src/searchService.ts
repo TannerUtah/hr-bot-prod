@@ -77,7 +77,10 @@ export async function retrieve(query: string): Promise<RetrievalResult> {
           {
             kind: 'text',
             text: query,
-            fields: ['textVector'],
+            // Vector field on the index. Not part of HrChunk (never selected/returned), so
+            // it is cast: the SDK types `fields` against the document shape, but this names
+            // an index field rather than a field to retrieve.
+            fields: ['textVector'] as any,
             kNearestNeighborsCount: 50,
           },
         ],
