@@ -33,3 +33,10 @@ CLAUDE-LOG.md
 
 # Python tests
 /python_testing
+
+# Examples
+/handbook
+# Build/deploy artifacts
+deploy.zip
+.appsettings.tmp
+scripts/__pycache__/
