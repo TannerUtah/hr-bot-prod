@@ -7,7 +7,6 @@
 
 **Date:** 2026-07-10
 **Status:** Approved design, pending implementation plan
-**Author:** Minho Cotache (with Claude)
 
 ## Purpose
 

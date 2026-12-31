@@ -20,7 +20,7 @@ import { TurnContext } from "@microsoft/agents-hosting";
 export interface UserIdentity {
   /** Entra object id when present, otherwise the channel-specific id. Stable per user. */
   id: string;
-  /** Full display name from Teams, e.g. "Minho Cotache". Undefined outside Teams. */
+  /** Full display name from Teams, e.g. "Jane Doe". Undefined outside Teams. */
   displayName?: string;
 }
 

@@ -597,7 +597,7 @@ manifest changes require `npm run package:bump`.
 
 **Blocking employee use:**
 
-- [ ] Upload `appPackage/build/appPackage.dev.zip` in Teams Admin Center (manual, Minho)
+- [ ] Upload `appPackage/build/appPackage.dev.zip` in Teams Admin Center (manual)
 - [x] Teams scope decided: personal only (see 9b)
 
 **Before firm-wide rollout:**

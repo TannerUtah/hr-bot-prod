@@ -2,7 +2,6 @@
 
 **Prepared for:** CFO, HR Manager, IT
 **Date:** August 28, 2026
-**Author:** Minho Cotache (with Claude)
 **Status:** For decision
 
 ---

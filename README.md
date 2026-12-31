@@ -8,6 +8,17 @@ Grounded RAG over HR content: hybrid search (vector + keyword + semantic reranke
 single Azure AI Search index, a reranker-score confidence gate, and a grounded-only LLM answer
 that cites its sources. Below the confidence threshold it refuses and routes the employee to HR.
 
+## Features
+
+- **Answers from the handbook:** policies, PTO, benefits, holidays, expenses and similar questions, asked in the bot's personal chat in Teams.
+- **Shows the source:** every answer ends with the document and page numbers it used. The code adds these from the pages it found, so the AI can't make them up.
+- **Refuses when unsure:** if the match is weak, or search or the AI fails, it says so and points the employee to HR.
+- **Greets people by first name** and suggests common questions.
+- **No personal records:** it can explain a policy but can't see anyone's PTO balance or pay.
+- **Private questions:** the questions employees ask are not written to the logs.
+
+**Not working yet:** thumbs up/down ratings. The code can save them, but answers are sent without rating buttons, so employees have no way to rate one.
+
 ## Stack
 Node/TypeScript, Express, Bot Framework (M365 Agents SDK), Azure AI Search (integrated
 vectorization), Azure OpenAI (gpt-5 + text-embedding-3-large), Azure Blob Storage.
@@ -40,7 +51,7 @@ You need:
 
 3. In VS Code, open **Run and Debug**, choose **Debug in Microsoft 365 Agents Playground**, and press F5. A browser chat opens. Ask "How many paid holidays do we get?"
 
-Local runs use the live search index and Azure OpenAI, and thumbs up/down feedback is saved to the live `feedback` container.
+Local runs use the live search index and Azure OpenAI.
 
 **If it doesn't start:**
 
@@ -48,6 +59,38 @@ Local runs use the live search index and Azure OpenAI, and thumbs up/down feedba
 - `Client ID is missing` and `Client Secret is missing`: expected in the Playground. It doesn't use Teams sign-in.
 - Every question gets "I could not find a confident answer": check the terminal for `Search unavailable`. The search key is usually wrong.
 - Port 3978 or 9239 is in use: stop the other bot or Node process.
+
+## If the live bot has a problem
+
+You need `az login` and access to the `rg-hr-tanner-bot` resource group.
+
+1. Check that the app is running. It should return `"status":"OK"`. The first request after a quiet period can take about 30 seconds.
+
+   ```powershell
+   curl.exe https://hr-tanner-bot-exftdgb9bzavb3ex.westus3-01.azurewebsites.net/health
+   ```
+
+2. Watch the live log, then ask the bot a question in Teams. Press Ctrl+C to stop.
+
+   ```powershell
+   az webapp log tail -g rg-hr-tanner-bot -n hr-tanner-bot
+   ```
+
+   In the Azure portal, the same log is under **App Services > hr-tanner-bot > Log stream**.
+
+3. Look for one of these messages:
+
+   | Log message | What to check |
+   | --- | --- |
+   | `Search unavailable` | Azure AI Search: the key, or whether `tannerbotdevsrch` is up. The bot answers every question with "I could not find a confident answer" |
+   | `Answer generation failed` | Azure OpenAI: the key, the `gpt-5` deployment or its rate limit |
+   | `Missing required environment variable` | The app's settings: **Settings > Environment variables** in the portal |
+   | `CRITICAL: Client Secret is missing`, or sign-in errors | The bot's client secret. It expires on 2028-08-27 |
+   | No error, but Teams gets no reply | Whether Teams is reaching the app: in the portal, open Application Insights > **Logs** and run `requests \| order by timestamp desc`. If there is no `POST /api/messages`, check the messaging endpoint on the `hr-tanner-bot` Azure Bot resource |
+
+Application Insights (`hr-tanner-bot`) shows request counts, response times and failed calls. The messages above are in the App Service log, not there. A bot that is working normally logs very little.
+
+Check logs for personal details before pasting them into tickets or chats.
 
 ## Tests
 
