@@ -8,6 +8,17 @@ Grounded RAG over HR content: hybrid search (vector + keyword + semantic reranke
 single Azure AI Search index, a reranker-score confidence gate, and a grounded-only LLM answer
 that cites its sources. Below the confidence threshold it refuses and routes the employee to HR.
 
+## Features
+
+- **Answers from the handbook:** policies, PTO, benefits, holidays, expenses and similar questions, asked in the bot's personal chat in Teams.
+- **Shows the source:** every answer ends with the document and page numbers it used. The code adds these from the pages it found, so the AI can't make them up.
+- **Refuses when unsure:** if the match is weak, or search or the AI fails, it says so and points the employee to HR.
+- **Greets people by first name** and suggests common questions.
+- **No personal records:** it can explain a policy but can't see anyone's PTO balance or pay.
+- **Private questions:** the questions employees ask are not written to the logs.
+
+**Not working yet:** thumbs up/down ratings. The code can save them, but answers are sent without rating buttons, so employees have no way to rate one.
+
 ## Stack
 Node/TypeScript, Express, Bot Framework (M365 Agents SDK), Azure AI Search (integrated
 vectorization), Azure OpenAI (gpt-5 + text-embedding-3-large), Azure Blob Storage.
@@ -40,7 +51,7 @@ You need:
 
 3. In VS Code, open **Run and Debug**, choose **Debug in Microsoft 365 Agents Playground**, and press F5. A browser chat opens. Ask "How many paid holidays do we get?"
 
-Local runs use the live search index and Azure OpenAI, and thumbs up/down feedback is saved to the live `feedback` container.
+Local runs use the live search index and Azure OpenAI.
 
 **If it doesn't start:**
 
@@ -75,12 +86,11 @@ You need `az login` and access to the `rg-hr-tanner-bot` resource group.
    | `Answer generation failed` | Azure OpenAI: the key, the `gpt-5` deployment or its rate limit |
    | `Missing required environment variable` | The app's settings: **Settings > Environment variables** in the portal |
    | `CRITICAL: Client Secret is missing`, or sign-in errors | The bot's client secret. It expires on 2028-08-27 |
-   | `Failed to save feedback to blob storage` | The `tannerhrbotstrg` storage account connection string |
    | No error, but Teams gets no reply | Whether Teams is reaching the app: in the portal, open Application Insights > **Logs** and run `requests \| order by timestamp desc`. If there is no `POST /api/messages`, check the messaging endpoint on the `hr-tanner-bot` Azure Bot resource |
 
 Application Insights (`hr-tanner-bot`) shows request counts, response times and failed calls. The messages above are in the App Service log, not there. A bot that is working normally logs very little.
 
-Logs can include employee names and feedback. Don't paste them into tickets or chats without checking.
+Check logs for personal details before pasting them into tickets or chats.
 
 ## Tests
 

@@ -32,6 +32,7 @@ uploaded to Teams Admin Center.
 - [ ] Upload the Teams app package (manual, Teams Admin Center)
 - [x] Teams scope: personal only
 - [ ] Switch tannerbotdevsrch semantic ranking to the standard plan before rollout
+- [ ] Add thumbs up/down buttons to answers: `handleFeedback` saves ratings, but nothing sends the buttons
 - [ ] Decide feedback privacy posture (storing employee questions verbatim)
 - [ ] Tune chunk size / overlap (still unmeasured defaults)
 - [ ] HR hub routing for task questions (proposed, needs tile URLs)
