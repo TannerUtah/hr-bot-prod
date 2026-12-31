@@ -4,7 +4,7 @@
 **Last Deployed**: 2026-09-14 (App Service, verified healthy)
 **CI/CD**: Not set up
 **Stakeholder Visibility**: Internal (HR + employees)
-**Branch**: `feat/rag-core`
+**Branch**: `main`
 
 For what it does, stack, deploy target, and local setup, see [README.md](README.md).
 For decisions made during implementation, see

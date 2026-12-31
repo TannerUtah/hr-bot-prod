@@ -61,6 +61,7 @@ deploy:
     with:
       target: ./.localConfigs
       envs:
+        PORT: "3978"
         clientId: ${{BOT_ID}}
         clientSecret: ${{SECRET_BOT_PASSWORD}}
         tenantId: ${{TEAMS_APP_TENANT_ID}}
