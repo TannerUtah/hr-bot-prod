@@ -1,7 +1,7 @@
 {
     "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.21/MicrosoftTeams.schema.json",
     "manifestVersion": "1.21",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "id": "${{TEAMS_APP_ID}}",
     "developer": {
         "name": "Tanner",
@@ -26,8 +26,7 @@
         {
             "botId": "${{BOT_ID}}",
             "scopes": [
-                "personal",
-                "team"
+                "personal"
             ],
             "supportsFiles": false,
             "isNotificationOnly": false,
@@ -38,20 +37,20 @@
                     ],
                     "commands": [
                         {
-                            "title": "How much PTO do I get?",
-                            "description": "Look up the paid time off policy from the HR handbook"
-                        },
-                        {
-                            "title": "How do I enroll in benefits?",
-                            "description": "Get the benefits enrollment procedure and deadlines"
-                        },
-                        {
                             "title": "What are the company holidays?",
-                            "description": "List the official Tanner holiday schedule"
+                            "description": "The paid holidays Tanner observes"
                         },
                         {
-                            "title": "How do I request leave?",
-                            "description": "Get the steps to request time off or leave"
+                            "title": "How much PTO do I accrue?",
+                            "description": "Paid time off accrual for exempt and non-exempt team members"
+                        },
+                        {
+                            "title": "Can I work from home?",
+                            "description": "The remote work policy and guiding principles"
+                        },
+                        {
+                            "title": "What can I expense when traveling?",
+                            "description": "Travel, meal, and mileage reimbursement rules"
                         }
                     ]
                 }
@@ -62,8 +61,7 @@
     "configurableTabs": [],
     "staticTabs": [],
     "permissions": [
-        "identity",
-        "messageTeamMembers"
+        "identity"
     ],
     "validDomains": []
 }
