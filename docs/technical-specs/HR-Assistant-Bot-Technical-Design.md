@@ -1,5 +1,10 @@
 # Tanner HR Assistant Bot — Design (v1)
 
+> **Note (2026-09-14):** This is the approved design of record and is kept unedited.
+> Several decisions changed during implementation (chat model, search sharing, ingestion
+> approach). For what is actually built, see
+> [Implementation-Decisions.md](Implementation-Decisions.md).
+
 **Date:** 2026-07-10
 **Status:** Approved design, pending implementation plan
 **Author:** Minho Cotache (with Claude)

@@ -1,27 +1,46 @@
 # Tanner HR Assistant Bot — Project Status
 
-**Status**: `in-dev`
-**Last Deployed**: N/A
+**Status**: `deployed-not-published`
+**Last Deployed**: 2026-09-14 (App Service, verified healthy)
 **CI/CD**: Not set up
 **Stakeholder Visibility**: Internal (HR + employees)
+**Branch**: `feat/rag-core`
 
 For what it does, stack, deploy target, and local setup, see [README.md](README.md).
+For decisions made during implementation, see
+[docs/technical-specs/Implementation-Decisions.md](docs/technical-specs/Implementation-Decisions.md).
 
 ## Current Focus
-Scaffolding the new codebase from the approved design spec, reusing proven plumbing from the
-marketing bot (teams-bot-prod) and rewriting the RAG core.
+Backend is live and the RAG core passes 52/52 retrieval, citation, and refusal tests against
+the real index. Not yet available to employees: the Teams app package has been built but not
+uploaded to Teams Admin Center.
 
 ## Next Action
-Scaffold reuse-as-is core: src/adapter.ts, src/index.ts (JWT enabled, logging trimmed).
+1. Upload `appPackage/build/appPackage.dev.zip` in Teams Admin Center
+2. Pilot with a few people, then switch the semantic plan to standard before firm-wide rollout
 
 ## Open Issues
-- [x] Confirm Azure OpenAI model: gpt-5.4 (2026-03-05) + text-embedding-3-large
-- [ ] Deploy gpt-5.4 + text-embedding-3-large (Azure, done by Minho; gpt-4o retired 2026-03-31)
-- [ ] Enable JWT auth on /api/messages before production (carried from marketing bot TODO)
+- [x] Confirm Azure OpenAI model: **gpt-5** (2025-08-07), not gpt-5.4
+- [x] Deploy gpt-5 + text-embedding-3-large
+- [x] Enable JWT auth on /api/messages (verified rejecting untokened requests in Azure)
+- [x] Entra app registration + client secret (blocker cleared 2026-08-28)
+- [x] Azure Bot resource + Teams channel
+- [x] Ingestion: 51 pages, 79 chunks indexed
+- [x] Test harness: 52/52 passing
+- [x] Deploy app + Web App application settings
+- [x] User recognition (no Graph permissions needed)
+- [ ] Upload the Teams app package (manual, Teams Admin Center)
+- [x] Teams scope: personal only
+- [ ] Switch tannerbotdevsrch semantic ranking to the standard plan before rollout
+- [ ] Decide feedback privacy posture (storing employee questions verbatim)
+- [ ] Tune chunk size / overlap (still unmeasured defaults)
+- [ ] HR hub routing for task questions (proposed, needs tile URLs)
 
 ## Notes
-- Azure resources: NEW (not shared) Azure AI Search + Blob Storage; Azure OpenAI resource
-  shared with the marketing bot but needs a new gpt-5.4 deployment. (Hosting/co-tenancy is in
-  the README Deploy Target.)
-- gpt-5.4 is a reasoning model: no temperature control, higher latency/cost, strong instruction
-  following. gpt-5.4-mini is the cost/latency fallback if needed.
+- Azure: dedicated storage (`tannerhrbotstrg`), bot, and web app; SHARED AI Search
+  (`tannerbotdevsrch`), App Service Plan, and OpenAI resource.
+- The handbook is a text PDF, not scanned. No OCR. 55 pages, 84 sections, 51 indexed.
+- gpt-5 is a reasoning model: no temperature/top_p/penalties; use max_completion_tokens
+  and reasoning_effort.
+- No Bicep, so Web App application settings are maintained by hand. A new env var in
+  config.ts must also be added there or the app fails to start in Azure.
